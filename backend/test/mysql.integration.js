@@ -70,6 +70,28 @@ integrationTest(
 
       const booking = successful[0].value;
 
+      // Get own booking details
+const details = await service.getBooking(
+  userId,
+  booking.id
+);
+
+assert.equal(details.id, booking.id);
+assert.equal(details.status, 'active');
+assert.equal(details.slot_id, slotId);
+
+// Prevent access to another carrier's booking
+await assert.rejects(
+  service.getBooking(userId + 1, booking.id),
+  e => e.status === 403
+);
+
+// Nonexistent booking
+await assert.rejects(
+  service.getBooking(userId, 2147483647),
+  e => e.status === 404
+);
+
       // Ownership protection
       await assert.rejects(
         service.cancel(userId + 1, booking.id),

@@ -29,6 +29,16 @@ export function apiRouter(pool, service, auth, users = mysqlUsers(pool)) {
     res.status(201).json(await service.book(req.user.id, data));
   });
   router.get('/bookings/my', role('carrier'), async (req, res) => res.json(await service.own(req.user.id)));
+  router.get('/bookings/:id', role('carrier'), async (req, res) => {
+  const bookingId = id(req.params.id);
+
+  const booking = await service.getBooking(
+    req.user.id,
+    bookingId
+  );
+
+  res.json(booking);
+});
   router.patch('/bookings/:id/cancel', role('carrier'), async (req, res) => res.json(await service.cancel(req.user.id, id(req.params.id))));
   router.use('/staff', role('warehouse_staff'));
   router.get('/staff/schedule', async (req, res) => res.json(await service.schedule(dateRange(req.query.date))));

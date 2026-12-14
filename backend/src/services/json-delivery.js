@@ -52,6 +52,29 @@ export async function createJsonBackend() {
         return { ...b, start_time_utc: slot.start_time_utc, end_time_utc: slot.end_time_utc };
       }).sort((a, b) => Date.parse(a.start_time_utc) - Date.parse(b.start_time_utc));
     },
+    async getBooking(userId, bookingId) {
+  const booking = bookings.find(
+    b => b.id === bookingId
+  );
+
+  requireThat(booking, 404, 'Booking not found');
+
+  requireThat(
+    booking.carrier_user_id === userId,
+    403,
+    'Booking belongs to another carrier'
+  );
+
+  const slot = findSlot(booking.slot_id);
+
+  const { carrier_user_id, ...safeBooking } = booking;
+
+  return {
+    ...safeBooking,
+    start_time_utc: slot.start_time_utc,
+    end_time_utc: slot.end_time_utc
+  };
+},
     async cancel(userId, bookingId) {
       const booking = bookings.find(b => b.id === bookingId);
       requireThat(booking, 404, 'Booking not found');

@@ -38,6 +38,38 @@ export class DeliveryService {
       FROM bookings b JOIN delivery_slots s ON s.id=b.slot_id WHERE b.carrier_user_id=? ORDER BY s.start_time_utc`, [userId]);
     return rows;
   }
+  async getBooking(userId, bookingId) {
+  const [[booking]] = await this.pool.execute(
+    `SELECT
+      b.id,
+      b.booking_reference,
+      b.carrier_user_id,
+      b.slot_id,
+      b.carrier_name,
+      b.truck_registration,
+      b.contact_email,
+      b.status,
+      b.created_at,
+      s.start_time_utc,
+      s.end_time_utc
+    FROM bookings b
+    JOIN delivery_slots s ON s.id = b.slot_id
+    WHERE b.id = ?`,
+    [bookingId]
+  );
+
+  requireThat(booking, 404, 'Booking not found');
+
+  requireThat(
+    booking.carrier_user_id === userId,
+    403,
+    'Booking belongs to another carrier'
+  );
+
+  const { carrier_user_id, ...safeBooking } = booking;
+
+  return safeBooking;
+}
   async cancel(userId, bookingId) {
     return this.transaction(async db => {
       const [[target]] = await db.execute('SELECT slot_id FROM bookings WHERE id=?', [bookingId]);

@@ -1,132 +1,832 @@
-.login-page {
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 24px;
+/* General elements */
+
+button {
+  min-height: 44px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--color-accent);
+  color: white;
+  font-weight: 600;
+  transition: background 0.2s ease;
 }
 
-.login-card {
-  width: 100%;
-  max-width: 1100px;
-  padding: 32px;
-  background: white;
-  border: 1px solid #dce3ed;
-  border-radius: 20px;
-  box-shadow: 0 12px 36px rgb(23 43 77 / 8%);
+button:hover:not(:disabled) {
+  background: var(--color-accent-hover);
 }
 
-.login-card h1 {
-  margin: 0 0 12px;
-  font-size: 36px;
+button:disabled {
+  background: #E2E8F0;
+  color: var(--color-text-secondary);
 }
 
-.login-card p {
-  color: #52627a;
-  line-height: 1.5;
-}
-
-.login-card form {
-  display: flex;
-  flex-direction: column;
-  margin-top: 28px;
-}
-
-.login-card label {
+label {
+  display: block;
   margin-bottom: 8px;
   font-weight: 600;
 }
 
-.login-card input {
+input,
+select {
   width: 100%;
-  min-height: 48px;
-  margin-bottom: 20px;
-  padding: 12px;
-  border: 1px solid #8796ab;
-  border-radius: 8px;
-  background: white;
-  color: #172b4d;
+  min-height: 44px;
+  padding: 12px 14px;
+  border: 1px solid #CBD5E1;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+input::placeholder {
+  color: var(--color-text-secondary);
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+form input {
+  margin-bottom: 16px;
+}
+
+form button {
+  margin-top: 8px;
+}
+
+p {
+  color: var(--color-text-secondary);
+}
+
+/* Login page */
+
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 40px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 40px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.login-card h1 {
+  margin: 0 0 8px;
+  color: var(--color-primary);
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.login-card form {
+  margin-top: 28px;
 }
 
 .login-card button {
-  min-height: 48px;
-  padding: 12px;
-  border: none;
-  border-radius: 8px;
-  background: #2457d6;
-  color: white;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.login-card button:hover {
-  background: #1943ad;
-}
-
-.login-card input:focus-visible,
-.login-card button:focus-visible {
-  outline: 3px solid #2457d6;
-  outline-offset: 3px;
-}
-
-.login-card > p:last-child {
-  margin: 24px 0 0;
-  font-size: 13px;
-}
-.login-card label {
-  display: block;
-}
-
-.login-card select {
   width: 100%;
-  min-height: 48px;
-  margin-top: 8px;
-  padding: 12px;
-  font: inherit;
-  color: #172b4d;
-  background: white;
-  border: 1px solid #8796ab;
-  border-radius: 8px;
 }
 
-.login-card select:focus-visible {
-  outline: 3px solid #2457d6;
-  outline-offset: 3px;
-}
-.login-card li {
-  margin-bottom: 10px;
-}
+/* Application layout */
 
-.login-card button:disabled {
-  background: #e2e8f0;
-  color: #52627a;
-  cursor: not-allowed;
+.app-shell {
+  min-height: 100vh;
+  background: var(--color-background);
 }
 
-/* Desktop delivery slots */
+.app-panel {
+  width: 100%;
+  max-width: 1280px;
+  padding: 32px 40px;
+  margin: 0 auto;
+}
 
-.login-card section[aria-labelledby="slots-title"] ul {
+/* Top navigation */
+
+.app-panel nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 14px 24px;
+  margin-bottom: 32px;
+  background: var(--color-primary);
+  border-radius: var(--radius);
+}
+
+.app-panel nav button {
+  background: transparent;
+  color: #FFFFFF;
+}
+
+.app-panel nav button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.app-panel nav button[aria-current="page"] {
+  background: var(--color-accent);
+}
+
+/* Dashboard */
+
+.carrier-dashboard,
+.staff-dashboard {
+  padding: 32px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.carrier-dashboard > h1,
+.staff-dashboard > h1 {
+  margin-top: 0;
+  color: var(--color-primary);
+}
+
+.app-panel section section {
+  margin-top: 32px;
+}
+
+/* Delivery slots */
+
+section[aria-labelledby="slots-title"] ul {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
-  list-style: none;
   padding: 0;
   margin: 24px 0;
+  list-style: none;
 }
 
-.login-card section[aria-labelledby="slots-title"] li {
-  margin: 0;
+section[aria-labelledby="slots-title"] li {
   min-width: 0;
-}
-
-.login-card section[aria-labelledby="slots-title"] li button {
-  width: 100%;
-  min-height: 84px;
   padding: 16px;
-  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
 }
 
-@media (max-width: 768px) {
-  .login-card section[aria-labelledby="slots-title"] ul {
-    grid-template-columns: 1fr;
-  }
+section[aria-labelledby="slots-title"] li button {
+  width: 100%;
+  min-height: 72px;
+  background: var(--color-info-bg);
+  color: var(--color-primary);
+}
+
+section[aria-labelledby="slots-title"] li button:hover:not(:disabled) {
+  background: var(--color-accent);
+  color: white;
+}
+
+section[aria-labelledby="slots-title"] li button:disabled {
+  background: #E2E8F0;
+  color: var(--color-text-secondary);
+}
+
+/* Booking form */
+
+section[aria-labelledby="booking-title"] {
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+/* Booking confirmation */
+
+section[aria-labelledby="confirmation-title"] {
+  padding: 24px;
+  border: 1px solid #BBF7D0;
+  border-radius: var(--radius);
+  background: #F0FDF4;
+}
+
+section[aria-labelledby="confirmation-title"] h2 {
+  color: var(--color-success);
+}
+
+/* Booking history */
+
+section[aria-labelledby="my-bookings-title"] ul {
+  padding: 0;
+  list-style: none;
+}
+
+section[aria-labelledby="my-bookings-title"] li {
+  padding: 20px;
+  margin-bottom: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+/* Errors */
+
+.error-message {
+  padding: 14px 16px;
+  margin: 16px 0;
+  border: 1px solid #FECACA;
+  border-radius: var(--radius);
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+  font-weight: 500;
+}
+/* Login branding */
+
+.login-brand {
+  padding-bottom: 24px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.brand-name {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  color: var(--color-primary);
+}
+
+.login-brand p {
+  margin: 4px 0 0;
+  font-size: 12px;
+}
+
+.login-card h1 {
+  font-size: 26px;
+  color: var(--color-text);
+}
+
+/* Password visibility */
+
+.password-field {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.password-field input {
+  padding-right: 75px;
+  margin-bottom: 0;
+}
+
+.password-field .password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  width: auto;
+  min-height: auto;
+  padding: 6px;
+  margin: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font-size: 12px;
+}
+
+.password-field .password-toggle:hover:not(:disabled) {
+  background: var(--color-info-bg);
+}
+/* Navigation branding and account */
+
+.navigation-brand {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: #FFFFFF;
+  margin-right: 20px;
+}
+
+.navigation-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.navigation-account {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+}
+
+.user-role {
+  font-size: 12px;
+  font-weight: 500;
+  color: #CBD5E1;
+}
+
+.app-panel nav .logout-button {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.app-panel nav .logout-button:disabled {
+  opacity: 0.5;
+}
+/* My Bookings page */
+
+.bookings-dashboard {
+  padding: 32px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+/* Data tables */
+
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  margin-top: 24px;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.data-table th {
+  padding: 14px 16px;
+  background: var(--color-background);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 16px;
+  border-top: 1px solid var(--color-border);
+  font-size: 13px;
+}
+
+.data-table tbody tr:hover {
+  background: #F8FAFC;
+}
+
+/* Status badges */
+
+.status-badge {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #E2E8F0;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-active,
+.status-available {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.status-cancelled {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+}
+
+.status-booked {
+  background: var(--color-info-bg);
+  color: var(--color-info);
+}
+
+.status-closed {
+  background: #E2E8F0;
+  color: #475569;
+}
+
+.status-started {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+/* Booking cancellation */
+
+.cancel-button {
+  min-height: 34px;
+  padding: 7px 12px;
+  border: 1px solid #FECACA;
+  background: #FFFFFF;
+  color: var(--color-danger-text);
+  font-size: 12px;
+}
+
+.cancel-button:hover:not(:disabled) {
+  background: var(--color-danger-bg);
+}
+
+.cancel-confirmation {
+  padding: 24px;
+  margin-top: 24px;
+  border: 1px solid #FECACA;
+  border-radius: var(--radius);
+  background: #FEF2F2;
+}
+
+.confirmation-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.secondary-button {
+  border: 1px solid var(--color-border);
+  background: #FFFFFF;
+  color: var(--color-text);
+}
+
+.secondary-button:hover:not(:disabled) {
+  background: #E2E8F0;
+}
+
+.danger-button {
+  background: var(--color-danger);
+}
+
+.danger-button:hover:not(:disabled) {
+  background: var(--color-danger-text);
+}
+
+/* Empty state */
+
+.empty-state {
+  padding: 48px 24px;
+  margin-top: 24px;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+  text-align: center;
+  background: var(--color-background);
+}
+
+.muted-text {
+  color: var(--color-text-secondary);
+}
+/* Section heading */
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.section-heading h2 {
+  margin-bottom: 4px;
+}
+
+.section-heading p {
+  margin-top: 0;
+}
+
+/* Delivery slot cards */
+
+.slot-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.slot-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: #FFFFFF;
+  color: var(--color-text);
+  text-align: left;
+}
+
+.slot-card:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  background: #EFF6FF;
+}
+
+.slot-card.selected {
+  border-color: var(--color-accent);
+  background: #EFF6FF;
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+.slot-card:disabled {
+  background: #F1F5F9;
+  color: var(--color-text-secondary);
+}
+
+.slot-time {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.slot-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.selected-indicator {
+  color: var(--color-accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Cancellation modal */
+
+.cancel-dialog {
+  width: 460px;
+  max-width: calc(100vw - 32px);
+  padding: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: #FFFFFF;
+  color: var(--color-text);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+}
+
+.cancel-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.5);
+}
+
+.cancel-dialog h2 {
+  margin-top: 0;
+  color: var(--color-primary);
+}
+
+.cancel-dialog .confirmation-actions {
+  justify-content: flex-end;
+}
+/* Section heading */
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.section-heading h2 {
+  margin-bottom: 4px;
+}
+
+.section-heading p {
+  margin-top: 0;
+}
+
+/* Delivery slot cards */
+
+.slot-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.slot-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: #FFFFFF;
+  color: var(--color-text);
+  text-align: left;
+}
+
+.slot-card:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  background: #EFF6FF;
+}
+
+.slot-card.selected {
+  border-color: var(--color-accent);
+  background: #EFF6FF;
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+.slot-card:disabled {
+  background: #F1F5F9;
+  color: var(--color-text-secondary);
+}
+
+.slot-time {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.slot-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.selected-indicator {
+  color: var(--color-accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Cancellation modal */
+
+.cancel-dialog {
+  width: 460px;
+  max-width: calc(100vw - 32px);
+  padding: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: #FFFFFF;
+  color: var(--color-text);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+}
+
+.cancel-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.5);
+}
+
+.cancel-dialog h2 {
+  margin-top: 0;
+  color: var(--color-primary);
+}
+
+.cancel-dialog .confirmation-actions {
+  justify-content: flex-end;
+}
+/* Create slot form */
+
+.create-slot-card {
+  padding: 24px;
+  margin-top: 32px;
+  background: #F8FAFC;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.create-slot-card h2 {
+  margin-top: 0;
+  color: var(--color-primary);
+}
+
+.create-slot-card form {
+  max-width: 420px;
+}
+
+.slot-information {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  background: #EFF6FF;
+  color: var(--color-primary);
+  border-radius: var(--radius);
+  font-size: 13px;
+}
+/* Success notifications */
+
+.success-notification {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 420px;
+  padding: 16px 20px;
+  background: #FFFFFF;
+  border: 1px solid #BBF7D0;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  color: var(--color-success);
+  font-weight: 500;
+}
+
+.success-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  font-weight: 700;
+}
+
+.success-notification button {
+  min-height: auto;
+  padding: 4px 8px;
+  margin-left: auto;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 20px;
+}
+
+.success-notification button:hover:not(:disabled) {
+  background: var(--color-background);
+}
+/* Warehouse select field */
+
+.app-panel select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 40px 12px 14px;
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  background-color: #FFFFFF;
+  color: #1E293B;
+  font: inherit;
+  cursor: pointer;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+
+.app-panel select:focus-visible {
+  outline: 3px solid #2563EB;
+  outline-offset: 2px;
+}
+
+.app-panel select:disabled {
+  background-color: #F1F5F9;
+  cursor: not-allowed;
+}
+/* Profile page */
+
+.profile-page {
+  display: grid;
+  gap: 24px;
+}
+
+.profile-page h1 {
+  margin: 0;
+  color: #173B63;
+}
+
+.profile-card {
+  padding: 32px;
+  background: #FFFFFF;
+  border: 1px solid #DCE3ED;
+  border-radius: 8px;
+}
+
+.profile-card h2 {
+  margin: 0 0 24px;
+}
+
+.profile-info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.profile-info div,
+.profile-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.profile-info span,
+.profile-stat span {
+  color: #64748B;
+  font-size: 14px;
+}
+
+.profile-statistics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.profile-stat {
+  padding: 24px;
+  background: #F5F7FA;
+  border: 1px solid #DCE3ED;
+  border-radius: 8px;
+}
+
+.profile-stat strong {
+  font-size: 36px;
+  color: #173B63;
+}
+/* Consistent status labels */
+
+.status-badge {
+  text-transform: capitalize;
 }

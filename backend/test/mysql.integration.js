@@ -83,7 +83,7 @@ assert.equal(details.slot_id, slotId);
 // Prevent access to another carrier's booking
 await assert.rejects(
   service.getBooking(userId + 1, booking.id),
-  e => e.status === 403
+  e => e.status === 404
 );
 
 // Nonexistent booking
@@ -95,7 +95,7 @@ await assert.rejects(
       // Ownership protection
       await assert.rejects(
         service.cancel(userId + 1, booking.id),
-        e => e.status === 403
+        e => e.status === 404
       );
 
       // Cancellation

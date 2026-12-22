@@ -48,7 +48,7 @@ test('database unique constraint violation becomes HTTP 409', async () => {
 });
 test('cancellation enforces ownership, active state and cutoff', async () => {
   for (const [owner, status, future, expected] of [
-    [4, 'active', 1, 403], [3, 'cancelled', 1, 409], [3, 'active', 0, 409],
+    [4, 'active', 1, 404], [3, 'cancelled', 1, 409], [3, 'active', 0, 409],
   ]) {
     const { service, events } = fixture([[{ slot_id: 7 }], [{ future }], [{ carrier_user_id: owner, status }]]);
     await assert.rejects(service.cancel(3, 8), e => e.status === expected);

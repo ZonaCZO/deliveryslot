@@ -90,3 +90,48 @@ Real MySQL integration tests require an isolated MySQL database and the `RUN_MYS
 ```bash
 npm run test:integration
 ```
+
+## MySQL Setup
+
+1. Create the database using `database/schema.sql`.
+2. Apply `database/seed.sql`.
+3. Configure the `.env` file using `.env.example`.
+4. Set `DATA_MODE=mysql`.
+
+## Creating Demo Accounts
+
+Run the following PowerShell commands from the backend directory:
+
+```powershell
+$env:DOCKPOINT_USER_PASSWORD = "CarrierDemo123!"
+npm run user:set -- carrier@test.com carrier
+
+$env:DOCKPOINT_USER_PASSWORD = "CarrierDemo456!"
+npm run user:set -- carrier2@test.com carrier
+
+$env:DOCKPOINT_USER_PASSWORD = "StaffDemo123!"
+npm run user:set -- staff@test.com warehouse_staff
+
+Remove-Item Env:DOCKPOINT_USER_PASSWORD
+```
+
+These accounts are intended for local testing only.
+
+## Running the Backend
+
+```bash
+npm ci
+npm start
+```
+
+## Running Tests
+
+```powershell
+npm test
+npm run test:coverage
+
+$env:RUN_MYSQL_TESTS = "1"
+npm run test:integration
+```
+
+Use an isolated MySQL database for integration testing.

@@ -7,7 +7,7 @@ import { role } from '../middleware/auth.js';
 import { mysqlUsers } from '../db/users.js';
 export function apiRouter(pool, service, auth, users = mysqlUsers(pool)) {
   const router = Router();
-  router.post('/auth/login', rateLimit({ windowMs: 15 * 60000, limit: 30, standardHeaders: 'draft-8', legacyHeaders: false, message: { error: 'Too many login attempts. Please try again later.'} }), async (req, res) => {
+  router.post('/auth/login', rateLimit({ windowMs: 15 * 60000, limit: 30, standardHeaders: 'draft-8', legacyHeaders: false, skipSuccessfulRequests: true, message: { error: 'Too many login attempts. Please try again later.'} }), async (req, res) => {
     const address = email(req.body.email);
     requireThat(typeof req.body.password === 'string' && req.body.password.length > 0 && req.body.password.length <= 1024, 400, 'Invalid password');
     const user = await users.byEmail(address);

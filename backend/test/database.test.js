@@ -68,7 +68,7 @@ describe('MySQL transactions and double booking', () => {
 });
 describe('MySQL cancellation and staff writes', () => {
   test.each([
-    [[[]], 404], [[[{ slot_id: 7 }], [{ future: 1 }], [{ carrier_user_id: 4, status: 'active' }]], 403],
+    [[[]], 404], [[[{ slot_id: 7 }], [{ future: 1 }], [{ carrier_user_id: 4, status: 'active' }]], 404],
     [[[{ slot_id: 7 }], [{ future: 0 }], [{ carrier_user_id: 3, status: 'active' }]], 409],
     [[[{ slot_id: 7 }], [{ future: 1 }], [{ carrier_user_id: 3, status: 'cancelled' }]], 409],
   ])('cancellation refuses missing/foreign/past/cancelled booking %#', async (replies, status) => {

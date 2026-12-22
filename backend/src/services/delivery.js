@@ -61,10 +61,10 @@ export class DeliveryService {
   requireThat(booking, 404, 'Booking not found');
 
   requireThat(
-    booking.carrier_user_id === userId,
-    403,
-    'Booking belongs to another carrier'
-  );
+  booking.carrier_user_id === userId,
+  404,
+  'Booking not found'
+);
 
   const { carrier_user_id, ...safeBooking } = booking;
 
@@ -77,7 +77,7 @@ export class DeliveryService {
       // Same lock order as booking and staff status changes.
       const [[slot]] = await db.execute('SELECT start_time_utc > UTC_TIMESTAMP() AS future FROM delivery_slots WHERE id=? FOR UPDATE', [target.slot_id]);
       const [[booking]] = await db.execute('SELECT * FROM bookings WHERE id=? FOR UPDATE', [bookingId]);
-      requireThat(booking.carrier_user_id === userId, 403, 'Booking belongs to another carrier');
+      requireThat(booking.carrier_user_id === userId, 404, 'Booking not found'); 
       requireThat(booking.status === 'active' && slot.future, 409, 'Booking cannot be cancelled');
       await db.execute("UPDATE bookings SET status='cancelled' WHERE id=?", [bookingId]);
       return { id: bookingId, status: 'cancelled' };

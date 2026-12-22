@@ -7,7 +7,7 @@ import { role } from '../middleware/auth.js';
 import { mysqlUsers } from '../db/users.js';
 export function apiRouter(pool, service, auth, users = mysqlUsers(pool)) {
   const router = Router();
-  router.post('/auth/login', rateLimit({ windowMs: 15 * 60000, limit: 30, standardHeaders: 'draft-8', legacyHeaders: false }), async (req, res) => {
+  router.post('/auth/login', rateLimit({ windowMs: 15 * 60000, limit: 30, standardHeaders: 'draft-8', legacyHeaders: false, skipSuccessfulRequests: true, message: { error: 'Too many login attempts. Please try again later.'} }), async (req, res) => {
     const address = email(req.body.email);
     requireThat(typeof req.body.password === 'string' && req.body.password.length > 0 && req.body.password.length <= 1024, 400, 'Invalid password');
     const user = await users.byEmail(address);
@@ -29,6 +29,16 @@ export function apiRouter(pool, service, auth, users = mysqlUsers(pool)) {
     res.status(201).json(await service.book(req.user.id, data));
   });
   router.get('/bookings/my', role('carrier'), async (req, res) => res.json(await service.own(req.user.id)));
+  router.get('/bookings/:id', role('carrier'), async (req, res) => {
+  const bookingId = id(req.params.id);
+
+  const booking = await service.getBooking(
+    req.user.id,
+    bookingId
+  );
+
+  res.json(booking);
+});
   router.patch('/bookings/:id/cancel', role('carrier'), async (req, res) => res.json(await service.cancel(req.user.id, id(req.params.id))));
   router.use('/staff', role('warehouse_staff'));
   router.get('/staff/schedule', async (req, res) => res.json(await service.schedule(dateRange(req.query.date))));

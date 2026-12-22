@@ -1,117 +1,137 @@
-# DockPoint backend — Sprint 1
+# DockPoint — Backend API
 
-## Temporary mode: JSON demo fixtures
+## Technology Stack
 
-Run `npm ci`, then `npm start`. No MySQL account or `.env` is required.
-JSON mode is the default (`DATA_MODE=json`). Auth, slots, bookings, cancellation
-and staff management work using fixtures from `data/demo.json`.
-`GET /health` returns `{ "status": "ok", "database": "json", "persistence": "memory" }`.
+- Node.js
+- Express.js
+- MySQL
+- Jest
+- Supertest
 
-Demo login accounts:
+## Authentication
 
-| Email | Password | Role |
-| --- | --- | --- |
-| carrier@test.com | CarrierDemo123! | Carrier |
-| carrier2@test.com | CarrierDemo123! | Second carrier |
-| staff@test.com | StaffDemo123! | Warehouse staff |
+Protected endpoints require a Bearer access token.
 
-Slots are generated for tomorrow (08:00, 09:00 open; 10:00 closed) and the day
-after tomorrow (08:00 open), in Europe/Warsaw. Query those dates through `/slots`.
-Mutations live in memory and reset when the server restarts; the fixture JSON
-is unchanged. This mode is for a local demo, with one server process.
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/auth/login` | Authenticate a user |
+| POST | `/auth/logout` | Revoke the current session |
+| GET | `/auth/me` | Retrieve the authenticated user |
 
-To reconnect MySQL, set `DATA_MODE=mysql` in `.env` and uncomment/configure DB_*
-settings. The existing MySQL services, schema and seed remain unchanged.
-The database setup below, integration tests and `user:set` script apply only to MySQL mode.
+## Carrier API
 
-Node.js 22+ / Express 5 / MySQL 8.0.16+. Run commands from `backend/`.
-Uses the existing Mykhail schema unchanged (`users`, `delivery_slots`, `bookings`,
-`uq_active_slot`); it does not run migrations or modify seed data on startup.
-Database files currently live on `feature/mykhail-github-actions` (PR #2).
-Have that schema applied to your development database before running the API.
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/warehouses` | Retrieve warehouses |
+| GET | `/warehouses/:id` | Retrieve warehouse details |
+| GET | `/slots?date=YYYY-MM-DD` | Retrieve available delivery slots |
+| POST | `/bookings` | Create a booking |
+| GET | `/bookings/my` | Retrieve the carrier's booking history |
+| GET | `/bookings/:id` | Retrieve an individual booking |
+| PATCH | `/bookings/:id/cancel` | Cancel a booking |
 
-## Setup
+## Warehouse Staff API
 
-1. Install dependencies: `npm ci`.
-2. Copy `.env.example` to `.env` and configure MySQL credentials.
-3. Use a database account with SELECT/INSERT/UPDATE on `deliveryslot`.
-4. Configure demo accounts. The SQL seed hashes are placeholders and cannot log in.
-   In PowerShell:
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/staff/schedule?date=YYYY-MM-DD` | Retrieve the warehouse schedule |
+| POST | `/staff/slots` | Create a delivery slot |
+| PATCH | `/staff/slots/:id/close` | Close an available slot |
+| PATCH | `/staff/slots/:id/reopen` | Reopen a closed slot |
 
-   ```powershell
-   $env:DOCKPOINT_USER_PASSWORD = 'choose-a-demo-password'
-   npm run user:set -- carrier@test.com carrier
-   npm run user:set -- staff@test.com warehouse_staff
-   Remove-Item Env:DOCKPOINT_USER_PASSWORD
-   ```
+## Business Rules
 
-   This explicitly updates those accounts' passwords/roles; use only your development database.
-5. `npm start` (or `npm run dev`). API: `http://localhost:3000`.
+- Each delivery slot lasts 60 minutes.
+- Each slot accommodates one truck.
+- Only future and open slots can be booked.
+- A delivery slot cannot have multiple active bookings.
+- Carriers can access and cancel only their own bookings.
+- Bookings cannot be cancelled after the slot has started.
+- Cancelled bookings remain in the booking history.
+- Warehouse staff cannot close slots with active bookings.
+- Delivery slots cannot overlap.
+- Warehouse management functions require the warehouse staff role.
 
-## API
+## Security
 
-JSON requests and responses. Errors: `{ "error": "message" }`.
-Login returns `{ token, tokenType, user }`; send `Authorization: Bearer <token>`
-on every subsequent request. Keep the token in frontend memory and call logout
-before discarding it. Passwords use salted scrypt. Login attempts are rate limited.
+- Scrypt password hashing.
+- Bearer token authentication.
+- Role-based access control.
+- Parameterized SQL queries.
+- Request validation.
+- Login rate limiting.
+- Transaction-based booking protection.
+- Database-level unique constraints.
 
-| Method | Path | Access / input |
-| --- | --- | --- |
-| GET | `/health` | Public database readiness |
-| POST | `/auth/login` | `{email, password}` |
-| POST | `/auth/logout` | Authenticated; revokes current session |
-| GET | `/auth/me` | Current account |
-| GET | `/warehouses` | Authenticated; single warehouse metadata |
-| GET | `/warehouses/1` | Authenticated; single warehouse metadata |
-| GET | `/slots?date=YYYY-MM-DD` | Authenticated; future open unbooked slots |
-| POST | `/bookings` | Carrier; `{slotId, carrierName, truckRegistration, contactEmail}` |
-| GET | `/bookings/my` | Carrier; own active and cancelled bookings |
-| PATCH | `/bookings/:id/cancel` | Carrier; own active booking before start |
-| GET | `/staff/schedule?date=YYYY-MM-DD` | Staff; all slots and active booking details |
-| POST | `/staff/slots` | Staff; `{startTime, endTime}` |
-| PATCH | `/staff/slots/:id/close` | Staff; future unbooked slot |
-| PATCH | `/staff/slots/:id/reopen` | Staff; future unbooked slot |
+## Known Limitations
 
-Dates select a Europe/Warsaw calendar day, including daylight saving transitions.
-Creation timestamps require seconds and an explicit offset, e.g.
-`2026-12-03T08:00:00Z` and `2026-12-03T09:00:00Z`. Slots last exactly
-60 minutes and cannot overlap, including closed slots. Database timestamps use UTC;
-response fields follow existing SQL names (`start_time_utc`, `booking_reference`, etc.).
-Convert UTC timestamps to Europe/Warsaw for display.
+Authentication sessions are stored in server memory and are lost after an application restart. The current implementation is intended for a single backend instance.
 
-400: invalid input; 401: invalid/missing session; 403: wrong role/owner;
-404: missing resource; 409: booked/closed/past slot, overlap or invalid cancellation.
-Create operations return 201; logout returns 204.
+The JSON demonstration mode does not provide permanent booking persistence. MySQL mode is required for persistent application data.
 
-Slot row locks serialize booking, cancellation and close/reopen. The existing
-unique active-slot constraint also prevents double booking by other DB clients.
-Slot creation uses a MySQL advisory lock for the single bay; external tools must
-honor that lock or perform their own overlap validation.
+## Running the Backend
 
-## Tests
+```bash
+npm ci
+npm start
+```
 
-`npm test` runs all Jest API, business logic and mocked MySQL tests without a database. `npm run test:coverage` creates an HTML report at coverage/lcov-report/index.html.
+Configure the environment variables using `.env.example`.
 
-For real database tests, apply the existing schema to a **dedicated test instance**,
-configure DB_* environment variables, then:
+## Running Tests
 
-```powershell
-$env:RUN_MYSQL_TESTS = '1'
+```bash
+npm test
+npm run test:coverage
+```
+
+Real MySQL integration tests require an isolated MySQL database and the `RUN_MYSQL_TESTS=1` environment variable.
+
+```bash
 npm run test:integration
 ```
 
-Tests create their own users/slots and remove only their fixtures. They verify
-concurrent 201/409 responses, database uniqueness, cancellation/rebooking,
-ownership, time checks, schedule, availability and staff status changes.
-For a future CI backend job: `npm ci`, `npm test`, then set RUN_MYSQL_TESTS=1
-and run `npm run test:integration` against a schema-initialized MySQL service.
-Existing shared workflows are intentionally unchanged.
+## MySQL Setup
 
-## Sprint limitations
+1. Create the database using `database/schema.sql`.
+2. Apply `database/seed.sql`.
+3. Configure the `.env` file using `.env.example`.
+4. Set `DATA_MODE=mysql`.
 
-One warehouse/bay, matching current schema. Warehouse APIs expose metadata;
-warehouse CRUD requires an agreed schema change. No self-registration.
-Sessions live in one API process, expire after eight hours by default, and are
-invalidated on restart. Use one instance for Sprint 1; shared sessions are needed
-before horizontal scaling. Serve through HTTPS outside local development.
+## Creating Demo Accounts
 
+Run the following PowerShell commands from the backend directory:
+
+```powershell
+$env:DOCKPOINT_USER_PASSWORD = "CarrierDemo123!"
+npm run user:set -- carrier@test.com carrier
+
+$env:DOCKPOINT_USER_PASSWORD = "CarrierDemo456!"
+npm run user:set -- carrier2@test.com carrier
+
+$env:DOCKPOINT_USER_PASSWORD = "StaffDemo123!"
+npm run user:set -- staff@test.com warehouse_staff
+
+Remove-Item Env:DOCKPOINT_USER_PASSWORD
+```
+
+These accounts are intended for local testing only.
+
+## Running the Backend
+
+```bash
+npm ci
+npm start
+```
+
+## Running Tests
+
+```powershell
+npm test
+npm run test:coverage
+
+$env:RUN_MYSQL_TESTS = "1"
+npm run test:integration
+```
+
+Use an isolated MySQL database for integration testing.

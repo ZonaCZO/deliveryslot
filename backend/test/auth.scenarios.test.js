@@ -5,6 +5,13 @@ import { app, carrier, other, staff, now, date, valid, times, login, get, post, 
 setupScenarios();
 
 describe('auth API', () => {
+  test('successful logins do not consume the rate limit', async () => {
+  for (let i = 0; i < 31; i++) {
+    await login(
+      'carrier@test.com',
+      'CarrierDemo123!'
+    ).expect(200);
+  }}, 30000);
   test('login and /me expose the correct identity without passwords', async () => {
     const result = await get('/auth/me').expect(200);
     expect(result.body).toEqual({ id: 1, email: 'carrier@test.com', role: 'carrier' });
@@ -29,7 +36,24 @@ describe('auth API', () => {
     await get('/auth/me').expect(401);
   });
   test('login rate limiting blocks excessive attempts', async () => {
-    for (let i = 0; i < 27; i++) await request(app).post('/auth/login').send({}).expect(400);
-    await request(app).post('/auth/login').send({}).expect(429);
+  for (let i = 0; i < 30; i++) {
+    await request(app)
+      .post('/auth/login')
+      .send({})
+      .expect(400);
+  }
+
+  const response = await request(app)
+    .post('/auth/login')
+    .send({})
+    .expect(429);
+
+  expect(response.headers['content-type'])
+    .toContain('application/json');
+
+  expect(response.body).toEqual({
+    error: 'Too many login attempts. Please try again later.'
   });
+});
+  
 });

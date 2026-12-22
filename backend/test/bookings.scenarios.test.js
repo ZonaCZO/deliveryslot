@@ -31,4 +31,53 @@ describe('bookings API and double booking', () => {
     const schedule = await get(`/staff/schedule?date=${date}`, staff).expect(200);
     expect(schedule.body.filter(s => s.booking_id !== null)).toHaveLength(1);
   });
+  test('carrier can view own booking details', async () => {
+  const booking = await book().expect(201);
+
+  const response = await get(
+    `/bookings/${booking.body.id}`
+  ).expect(200);
+
+  expect(response.body).toMatchObject({
+    id: booking.body.id,
+    slot_id: booking.body.slot_id,
+    status: 'active'
+  });
+
+  expect(response.body).not.toHaveProperty(
+    'carrier_user_id'
+  );
+});
+
+test('carrier cannot view another carrier booking', async () => {
+  const booking = await book().expect(201);
+
+  await get(
+    `/bookings/${booking.body.id}`,
+    other
+  ).expect(403);
+});
+
+test('returns 404 for nonexistent booking', async () => {
+  await get('/bookings/999999').expect(404);
+});
+
+test('returns 400 for invalid booking ID', async () => {
+  await get('/bookings/invalid').expect(400);
+});
+
+test('unauthenticated user cannot view booking', async () => {
+  await request(app)
+    .get('/bookings/1')
+    .expect(401);
+});
+
+test('warehouse staff cannot access carrier booking details', async () => {
+  const booking = await book().expect(201);
+
+  await get(
+    `/bookings/${booking.body.id}`,
+    staff
+  ).expect(403);
+});
 });

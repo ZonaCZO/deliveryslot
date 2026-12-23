@@ -22,7 +22,16 @@ export async function createJsonBackend() {
   };
   const millis = value => Date.parse(value.replace(' ', 'T') + 'Z');
   const inRange = (slot, range) => Date.parse(slot.start_time_utc) >= millis(range[0]) && Date.parse(slot.start_time_utc) < millis(range[1]);
+  let nextUserId = Math.max(0, ...accounts.map(user => user.id)) + 1;
   const users = {
+    async createCarrier(email, passwordHash) {
+      // No await between the duplicate check and the write.
+      requireThat(!accounts.some(user => user.email.toLowerCase() === email.toLowerCase()),
+        409, 'Email is already registered');
+      const user = { id: nextUserId++, email, role: 'carrier' };
+      accounts.push({ ...user, password_hash: passwordHash });
+      return user;
+    },
     async byEmail(email) { return accounts.find(u => u.email.toLowerCase() === email.toLowerCase()); },
     async byId(id) {
       const user = accounts.find(u => u.id === id);

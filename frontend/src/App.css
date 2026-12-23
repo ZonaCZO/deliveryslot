@@ -830,3 +830,32 @@ section[aria-labelledby="my-bookings-title"] li {
 .status-badge {
   text-transform: capitalize;
 }
+/* Sign-in and registration navigation */
+.auth-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+  color: var(--color-text-secondary);
+}
+
+.login-card .auth-link {
+  width: auto;
+  padding: 8px 4px;
+  background: transparent;
+  color: var(--color-accent);
+}
+
+.login-card .auth-link:hover:not(:disabled) {
+  background: var(--color-info-bg);
+}
+
+.login-card .auth-link:disabled {
+  opacity: 0.6;
+}
+
+.auth-success {
+  color: var(--color-success);
+}

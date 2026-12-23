@@ -119,3 +119,12 @@ These accounts are intended for local testing only. For a hosted instance, use d
 
 
 See [deployment checklist](../docs/deployment.md) for hosted MySQL configuration and verification.
+
+### Carrier self-registration
+
+`POST /auth/register` accepts JSON with `email` and `password` (12–128 characters).
+Success returns HTTP 201 and `{ "user": { "id": 1, "email": "carrier@example.com", "role": "carrier" } }`.
+The server fixes the role to `carrier`; staff accounts are provisioned separately.
+An existing address returns 409, invalid input returns 400, and excessive attempts return 429.
+Registration uses the existing users table and scrypt hashes; in JSON demo mode accounts are in memory
+and disappear when the backend restarts. After registering, sign in through `POST /auth/login`.

@@ -4,7 +4,7 @@ name: DockPoint Production Smoke
 on:
   push:
     branches:
-      - 'feature/sprint-2-devops-hardening'
+      - main
   workflow_dispatch:
   schedule:
     - cron: '0 */6 * * *'

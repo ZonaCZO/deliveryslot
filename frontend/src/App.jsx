@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from './api'
 import { useNow } from './hooks/useNow'
 import LoginPage from './pages/LoginPage'
+import RegisterPage from './pages/RegisterPage'
 import ProfilePage from './pages/ProfilePage'
 import Navigation from './components/Navigation'
 import ErrorMessage from './components/ErrorMessage'
@@ -18,6 +19,7 @@ function App() {
   // Clear booking/slot state in App when the authenticated user changes.
   // Keep bearer credentials in memory; refreshing the page requires sign-in.
   const [session, setSession] = useState(null)
+  const [authPage, setAuthPage] = useState('login')
   const [activePage, setActivePage] = useState('booking')
   // TODO -> hooks/useDeliveryData.js: warehouse/date selection, slots, bookings,
   // loading/revision, data-loading effects, booking/cancellation and filter reset.
@@ -114,6 +116,33 @@ const dismissSuccess = useCallback(() => {
       setWarehouses([])
       setWarehouse('')
       setDeliveryDate('')
+    })
+  }
+
+  function navigateAuth(page) {
+    if (busy) return
+    setError('')
+    setSuccess('')
+    setAuthPage(page)
+  }
+
+  function handleRegister(event) {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    runAction(async () => {
+      const password = form.get('password')
+      if (password !== form.get('confirmPassword')) {
+        throw new Error('Passwords do not match.')
+      }
+      const result = await api('/auth/register', {
+        method: 'POST',
+        body: { email: form.get('email'), password }
+      })
+      if (result?.user?.role !== 'carrier') {
+        throw new Error('Invalid registration response. Check the API configuration.')
+      }
+      setAuthPage('login')
+      setSuccess('Account created successfully. You can now sign in.')
     })
   }
 
@@ -227,13 +256,13 @@ function handleChangeSlotStatus(slotId, action) {
 
   // TODO -> pages/LoginPage.jsx: extract this entire unauthenticated return.
   // Props: onSubmit, busy, error. Preserve labels, autocomplete and required fields.
-  if (!session) return (
-  <LoginPage
-    onSubmit={handleSubmit}
-    busy={busy}
-    error={error}
-  />
-)
+  if (!session) return authPage === 'register' ? (
+    <RegisterPage onSubmit={handleRegister} busy={busy} error={error}
+      onLogin={() => navigateAuth('login')} />
+  ) : (
+    <LoginPage onSubmit={handleSubmit} busy={busy} error={error}
+      success={success} onRegister={() => navigateAuth('register')} />
+  )
   
 
   return (

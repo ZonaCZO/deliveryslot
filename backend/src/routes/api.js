@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
-import { verifyPassword } from '../utils/passwords.js';
+import { hashPassword, verifyPassword } from '../utils/passwords.js';
 import { id, text, email, dateRange, slotTimes } from '../utils/validation.js';
 import { requireThat } from '../utils/errors.js';
 import { role } from '../middleware/auth.js';
@@ -15,6 +15,20 @@ export function apiRouter(pool, service, auth, users = mysqlUsers(pool)) {
     requireThat(valid && user, 401, 'Invalid email or password');
     const { password_hash, ...safeUser } = user;
     res.json({ token: auth.issue(user), tokenType: 'Bearer', user: safeUser });
+  });
+  router.post('/auth/register', rateLimit({
+    windowMs: 15 * 60000,
+    limit: 10,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: { error: 'Too many registration attempts. Please try again later.' }
+  }), async (req, res) => {
+    const address = email(req.body.email).toLowerCase();
+    const password = req.body.password;
+    requireThat(typeof password === 'string' && password.length >= 12 && password.length <= 128,
+      400, 'Password must be between 12 and 128 characters');
+    const user = await users.createCarrier(address, await hashPassword(password));
+    res.status(201).json({ user });
   });
   router.use(auth.middleware);
   router.post('/auth/logout', (req, res) => { auth.revoke(req.token); res.sendStatus(204); });

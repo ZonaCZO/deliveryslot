@@ -24,6 +24,21 @@ describe('MySQL connection and user access', () => {
     createPool();
     expect(spy).toHaveBeenCalledWith(expect.objectContaining({ timezone: 'Z', connectionLimit: 10, queueLimit: 100 }));
   });
+  test('carrier creation parameterizes values and returns only safe fields', async () => {
+    const { pool, db } = fixture([{ insertId: 12 }]);
+    expect(await mysqlUsers(pool).createCarrier('new@example.com', 'hash'))
+      .toEqual({ id: 12, email: 'new@example.com', role: 'carrier' });
+    expect(db.execute).toHaveBeenCalledWith(
+      expect.stringContaining("VALUES (?, ?, 'carrier')"), ['new@example.com', 'hash']);
+  });
+  test('duplicate registration is a conflict, other database failures propagate', async () => {
+    const duplicate = Object.assign(new Error('duplicate'), { code: 'ER_DUP_ENTRY' });
+    const failure = new Error('connection lost');
+    const { pool } = fixture([duplicate, failure]);
+    const users = mysqlUsers(pool);
+    await expect(users.createCarrier('new@example.com', 'hash')).rejects.toMatchObject({ status: 409 });
+    await expect(users.createCarrier('new@example.com', 'hash')).rejects.toBe(failure);
+  });
   test('user lookup parameterizes email and returns safe user fields by ID', async () => {
     const injection = "' OR 1=1 --";
     const { pool, db } = fixture([[{ id: 1, password_hash: 'hash' }], [{ id: 1, email: 'a@b.com', role: 'carrier' }], []]);

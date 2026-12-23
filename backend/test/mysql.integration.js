@@ -290,3 +290,22 @@ integrationTest(
   },
   15000
 );
+integrationTest('MySQL carrier registration persists credentials and rejects duplicates', async () => {
+  const pool = createPool();
+  const app = createApp(pool);
+  const email = `${randomUUID()}@test.com`;
+  const password = 'RegistrationTest123!';
+  try {
+    const result = await request(app).post('/auth/register')
+      .send({ email, password, role: 'warehouse_staff' }).expect(201);
+    assert.deepEqual(result.body.user, { id: result.body.user.id, email, role: 'carrier' });
+    const [[row]] = await pool.execute('SELECT role, password_hash FROM users WHERE email = ?', [email]);
+    assert.equal(row.role, 'carrier');
+    assert.match(row.password_hash, /^scrypt\$/);
+    await request(app).post('/auth/register').send({ email, password }).expect(409);
+    await request(app).post('/auth/login').send({ email, password }).expect(200);
+  } finally {
+    await pool.execute('DELETE FROM users WHERE email = ?', [email]);
+    await pool.end();
+  }
+}, 15000);

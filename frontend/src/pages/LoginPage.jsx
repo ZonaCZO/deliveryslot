@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import ErrorMessage from '../components/ErrorMessage'
 
-function LoginPage({ onSubmit, busy, error }) {
+function LoginPage({ onSubmit, busy, error, success, onRegister }) {
   const [showPassword, setShowPassword] = useState(false)
 
   return (
@@ -19,6 +19,7 @@ function LoginPage({ onSubmit, busy, error }) {
         <p>Sign in to manage your deliveries.</p>
 
         <ErrorMessage message={error} />
+        {success && <p className="auth-success" role="status">{success}</p>}
 
         <form onSubmit={onSubmit}>
           <label htmlFor="email">Email address</label>
@@ -58,6 +59,12 @@ function LoginPage({ onSubmit, busy, error }) {
             {busy ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
+        <div className="auth-switch">
+          <span>New carrier?</span>
+          <button type="button" className="auth-link" onClick={onRegister} disabled={busy}>
+            Create an account
+          </button>
+        </div>
       </section>
     </main>
   )

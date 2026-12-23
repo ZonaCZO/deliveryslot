@@ -1,6 +1,7 @@
 import './App.css'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from './api'
+import { useNow } from './hooks/useNow'
 import LoginPage from './pages/LoginPage'
 import ProfilePage from './pages/ProfilePage'
 import Navigation from './components/Navigation'
@@ -39,16 +40,9 @@ const dismissSuccess = useCallback(() => {
   const [loading, setLoading] = useState(false)
   const [revision, setRevision] = useState(0)
   const actionLock = useRef(false)
-  const [now, setNow] = useState(() => Date.now())
+  const now = useNow()
   const token = session?.token
-  const isStaff = session?.user.role === 'warehouse_staff'
-
-  // TODO -> hooks/useNow.js: move the clock state and this effect together;
-  // expose now to date inputs, SlotList and MyBookings for time-based UI checks.
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(timer)
-  }, [])
+  const isStaff = session?.user?.role === 'warehouse_staff'
 
   // TODO -> hooks/useAuth.js: expose an unauthorized-session handler.
   // Keep ordinary request errors with their owning page/hook; preserve AbortError handling.
@@ -60,6 +54,7 @@ const dismissSuccess = useCallback(() => {
       setSlots([])
       setSelectedSlot(null)
       setBookingConfirmation(null)
+      setPendingCancelId(null)
       setError('Your session has expired. Please sign in again.')
     } else setError(error.message)
   }, [token])
@@ -111,6 +106,9 @@ const dismissSuccess = useCallback(() => {
     const form = new FormData(event.currentTarget)
     runAction(async () => {
       const result = await api('/auth/login', { method: 'POST', body: { email: form.get('email'), password: form.get('password') } })
+      if (typeof result?.token !== 'string' || !result.user || !['carrier', 'warehouse_staff'].includes(result.user.role)) {
+        throw new Error('Invalid login response. Check the API configuration.')
+      }
       setSession(result)
       setActivePage('booking')
       setWarehouses([])
@@ -212,6 +210,7 @@ function handleChangeSlotStatus(slotId, action) {
       setSlots([])
       setSelectedSlot(null)
       setBookingConfirmation(null)
+      setPendingCancelId(null)
     })
   }
 

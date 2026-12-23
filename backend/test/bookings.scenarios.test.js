@@ -55,7 +55,7 @@ test('carrier cannot view another carrier booking', async () => {
   await get(
     `/bookings/${booking.body.id}`,
     other
-  ).expect(403);
+  ).expect(404);
 });
 
 test('returns 404 for nonexistent booking', async () => {

@@ -4,6 +4,7 @@ COLLATE utf8mb4_unicode_ci;
 
 USE deliveryslot;
 
+-- TEST/LOCAL ONLY: never import these known demo accounts into a public deployment.
 -- Test users
 INSERT INTO users (email, password_hash, role)
 VALUES
@@ -13,6 +14,6 @@ VALUES
 -- Test delivery slots
 INSERT INTO delivery_slots (start_time_utc, end_time_utc, status)
 VALUES
-('2026-12-03 08:00:00', '2026-12-03 09:00:00', 'open'),
-('2026-12-03 09:00:00', '2026-12-03 10:00:00', 'open'),
-('2026-12-03 10:00:00', '2026-12-03 11:00:00', 'open');
+(UTC_DATE() + INTERVAL 1 DAY + INTERVAL 8 HOUR, UTC_DATE() + INTERVAL 1 DAY + INTERVAL 9 HOUR, 'open'),
+(UTC_DATE() + INTERVAL 1 DAY + INTERVAL 9 HOUR, UTC_DATE() + INTERVAL 1 DAY + INTERVAL 10 HOUR, 'open'),
+(UTC_DATE() + INTERVAL 1 DAY + INTERVAL 10 HOUR, UTC_DATE() + INTERVAL 1 DAY + INTERVAL 11 HOUR, 'open');

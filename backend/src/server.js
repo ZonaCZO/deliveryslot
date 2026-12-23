@@ -5,7 +5,17 @@ if (!['json', 'mysql'].includes(mode)) throw new Error('DATA_MODE must be json o
 let pool, options;
 if (mode === 'mysql') {
   const { createPool } = await import('./db/pool.js');
-  pool = createPool(); await pool.execute('SELECT 1'); options = {};
+  pool = createPool();
+  // Fail before accepting HTTP traffic when the selected database lacks its schema.
+  try {
+    await pool.execute('SELECT id FROM users LIMIT 0');
+    await pool.execute('SELECT id FROM delivery_slots LIMIT 0');
+    await pool.execute('SELECT id FROM bookings LIMIT 0');
+  } catch (error) {
+    await pool.end();
+    throw new Error('MySQL startup failed: verify DB_NAME, connection settings and database/schema.sql', { cause: error });
+  }
+  options = {};
 } else {
   pool = { end: async () => {} }; options = await createJsonBackend();
 }

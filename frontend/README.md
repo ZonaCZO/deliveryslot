@@ -41,14 +41,15 @@ slots are shown to carriers; staff schedules include closed/booked slots.
 Bearer tokens stay in frontend memory. Refreshing the browser requires sign-in
 again, after which bookings are fetched from the server. JSON bookings survive
 browser refresh, but reset when the backend restarts. MySQL code is unchanged.
-Staff slot creation/closing/reopening endpoints remain available through the API;
-this integration adds the staff schedule view, not staff management forms.
+The staff UI also supports creating, closing and reopening slots through the API.
 
 For deployment, configure a reverse proxy for /api or set VITE_API_URL to the API
 origin before building and configure backend FRONTEND_ORIGIN accordingly. The Vite
 development proxy is not part of the production build.
 
 ### Verification
+
+For current changes run `npm run lint`, `npm test` and `npm run build` in frontend. The results below are historical integration evidence, not a current CI result.
 
 - npm run lint and npm run build in frontend passed.
 - All 89 backend Jest tests in 11 suites passed.

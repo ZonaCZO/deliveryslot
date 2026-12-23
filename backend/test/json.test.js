@@ -27,7 +27,8 @@ test('JSON mode: login, concurrent booking, ownership, cancellation and staff ma
   assert.deepEqual(results.map(r => r.status).sort(), [201, 409]);
   const bookingId = results.find(r => r.status === 201).body.id;
   assert.equal((await available()).body.length, 1);
-  await request(app).patch(`/bookings/${bookingId}/cancel`).set('Authorization', other).expect(403);
+  await request(app).get(`/bookings/${bookingId}`).set('Authorization', other).expect(404);
+  await request(app).patch(`/bookings/${bookingId}/cancel`).set('Authorization', other).expect(404);
   assert.equal((await request(app).get('/bookings/my').set('Authorization', other).expect(200)).body.length, 0);
   await request(app).patch(`/staff/slots/${slotId}/close`).set('Authorization', carrier).expect(403);
   await request(app).patch(`/staff/slots/${slotId}/close`).set('Authorization', staff).expect(409);

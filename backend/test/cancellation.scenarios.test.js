@@ -8,7 +8,7 @@ describe('cancellation logic', () => {
   test('rejects another carrier, allows owner, rejects repeated cancellation and permits rebooking', async () => {
     const booking = await book().expect(201);
     const url = `/bookings/${booking.body.id}/cancel`;
-    await patch(url, other).expect(403);
+    await patch(url, other).expect(404);
     expect((await get('/bookings/my')).body[0].status).toBe('active');
     expect((await patch(url).expect(200)).body.status).toBe('cancelled');
     await patch(url).expect(409);

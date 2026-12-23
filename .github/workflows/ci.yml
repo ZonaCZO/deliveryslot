@@ -19,12 +19,54 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test cloud smoke checker against mock responses
+        run: node --test scripts/cloud-smoke.test.mjs
+
       - name: Verify project folders
         run: |
           test -d backend
           test -d database
           test -d frontend
           test -f README.md
+
+  backend-test:
+    name: Backend unit and API tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm test
+
+  frontend-test:
+    name: Frontend lint, API tests and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+        env:
+          VITE_API_URL: https://example.test
 
   database-test:
     name: Test MySQL database
@@ -36,6 +78,7 @@ jobs:
         env:
           MYSQL_ROOT_PASSWORD: testpassword
           MYSQL_DATABASE: deliveryslot
+          MYSQL_ROOT_HOST: '%'
         ports:
           - 3306:3306
         options: >-
@@ -47,26 +90,29 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Install MySQL client
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y mysql-client
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
 
       - name: Create database tables
         run: |
-          mysql -h 127.0.0.1 -uroot -ptestpassword deliveryslot < database/schema.sql
+          docker exec -i "${{ job.services.mysql.id }}" mysql -uroot -ptestpassword deliveryslot < database/schema.sql
 
       - name: Insert test data
         run: |
-          mysql -h 127.0.0.1 -uroot -ptestpassword deliveryslot < database/seed.sql
+          docker exec -i "${{ job.services.mysql.id }}" mysql -uroot -ptestpassword deliveryslot < database/seed.sql
 
       
       - name: Verify database tables and seed data
         run: |
-          USERS=$(mysql -h 127.0.0.1 -uroot -ptestpassword -N -s deliveryslot -e "SELECT COUNT(*) FROM users;")
-          SLOTS=$(mysql -h 127.0.0.1 -uroot -ptestpassword -N -s deliveryslot -e "SELECT COUNT(*) FROM delivery_slots;")
-          BOOKINGS=$(mysql -h 127.0.0.1 -uroot -ptestpassword -N -s deliveryslot -e "SELECT COUNT(*) FROM bookings;")
+          USERS=$(docker exec -i "${{ job.services.mysql.id }}" mysql -uroot -ptestpassword -N -s deliveryslot -e "SELECT COUNT(*) FROM users;")
+          SLOTS=$(docker exec -i "${{ job.services.mysql.id }}" mysql -uroot -ptestpassword -N -s deliveryslot -e "SELECT COUNT(*) FROM delivery_slots;")
+          BOOKINGS=$(docker exec -i "${{ job.services.mysql.id }}" mysql -uroot -ptestpassword -N -s deliveryslot -e "SELECT COUNT(*) FROM bookings;")
 
           test "$USERS" -eq 2
           test "$SLOTS" -eq 3
@@ -75,16 +121,32 @@ jobs:
           echo "Database schema and seed data verified successfully"
       
       
+      - name: Copy trusted MySQL public key
+        run: docker exec "${{ job.services.mysql.id }}" cat /var/lib/mysql/public_key.pem > "$RUNNER_TEMP/mysql-public-key.pem"
+
+      - name: Run real MySQL integration tests
+        working-directory: backend
+        env:
+          RUN_MYSQL_TESTS: '1'
+          DATA_MODE: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: '3306'
+          DB_USER: root
+          DB_PASSWORD: testpassword
+          DB_NAME: deliveryslot
+          DB_SERVER_PUBLIC_KEY: ${{ runner.temp }}/mysql-public-key.pem
+        run: npm run test:integration
+
       - name: Test double booking prevention
         run: |
-          mysql -h 127.0.0.1 -uroot -ptestpassword deliveryslot -e "
+          docker exec -i "${{ job.services.mysql.id }}" mysql -uroot -ptestpassword deliveryslot -e "
           INSERT INTO bookings
           (booking_reference, carrier_user_id, slot_id, carrier_name, truck_registration, contact_email)
           VALUES
           ('TEST-001', 1, 1, 'Test Carrier', 'TEST123', 'carrier@test.com');
           "
 
-          if mysql -h 127.0.0.1 -uroot -ptestpassword deliveryslot -e "
+          if docker exec -i "${{ job.services.mysql.id }}" mysql -uroot -ptestpassword deliveryslot -e "
           INSERT INTO bookings
           (booking_reference, carrier_user_id, slot_id, carrier_name, truck_registration, contact_email)
           VALUES
@@ -100,7 +162,7 @@ jobs:
 
       - name: Test cancellation and rebooking
         run: |
-          mysql -h 127.0.0.1 -uroot -ptestpassword deliveryslot -e "
+          docker exec -i "${{ job.services.mysql.id }}" mysql -uroot -ptestpassword deliveryslot -e "
           UPDATE bookings
           SET status = 'cancelled'
           WHERE booking_reference = 'TEST-001';
@@ -111,7 +173,7 @@ jobs:
           ('TEST-003', 1, 1, 'Test Carrier', 'TEST789', 'carrier@test.com');
           "
 
-          ACTIVE=$(mysql -h 127.0.0.1 -uroot -ptestpassword -N -s deliveryslot -e "
+          ACTIVE=$(docker exec -i "${{ job.services.mysql.id }}" mysql -uroot -ptestpassword -N -s deliveryslot -e "
           SELECT COUNT(*) FROM bookings
           WHERE slot_id = 1 AND status = 'active';
           ")
@@ -122,16 +184,13 @@ jobs:
       
       - name: Test duplicate slot prevention
         run: |
-          if mysql -h 127.0.0.1 -uroot -ptestpassword deliveryslot -e "
+          if docker exec -i "${{ job.services.mysql.id }}" mysql -uroot -ptestpassword deliveryslot -e "
           INSERT INTO delivery_slots
           (start_time_utc, end_time_utc, status)
-          VALUES
-          ('2026-12-03 08:00:00', '2026-12-03 09:00:00', 'open');
+          SELECT start_time_utc, end_time_utc, 'open' FROM delivery_slots WHERE id=1;
           "; then
             echo "ERROR: Duplicate slot start time was allowed!"
             exit 1
           else
             echo "PASS: Duplicate slot start time was rejected"
           fi
-
-

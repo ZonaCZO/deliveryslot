@@ -94,7 +94,7 @@ npm run test:integration
 ## MySQL Setup
 
 1. Create the database using `database/schema.sql`.
-2. Apply `database/seed.sql`.
+2. Apply `database/seed.sql` only to a disposable local/test database. It creates known demo accounts and tomorrow's UTC slots. Never apply it to a public deployment.
 3. Configure the `.env` file using `.env.example`.
 4. Set `DATA_MODE=mysql`.
 
@@ -115,23 +115,7 @@ npm run user:set -- staff@test.com warehouse_staff
 Remove-Item Env:DOCKPOINT_USER_PASSWORD
 ```
 
-These accounts are intended for local testing only.
+These accounts are intended for local testing only. For a hosted instance, use distinct accounts and unique passwords via the same command; never put passwords in a commit, issue, or log.
 
-## Running the Backend
 
-```bash
-npm ci
-npm start
-```
-
-## Running Tests
-
-```powershell
-npm test
-npm run test:coverage
-
-$env:RUN_MYSQL_TESTS = "1"
-npm run test:integration
-```
-
-Use an isolated MySQL database for integration testing.
+See [deployment checklist](../docs/deployment.md) for hosted MySQL configuration and verification.

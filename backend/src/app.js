@@ -6,6 +6,10 @@ import { createAuth } from './middleware/auth.js';
 import { DeliveryService } from './services/delivery.js';
 export function createApp(pool, options = {}) {
   const app = express();
+  // Only enable after verifying the number of trusted ingress proxy hops.
+  const hops = options.trustProxyHops ?? Number(process.env.TRUST_PROXY_HOPS ?? '0');
+  if (!Number.isSafeInteger(hops) || hops < 0) throw new Error('Invalid TRUST_PROXY_HOPS');
+  app.set('trust proxy', hops === 0 ? false : hops);
   app.disable('x-powered-by'); app.use(helmet());
   app.use(cors({ origin: process.env.FRONTEND_ORIGIN || 'http://localhost:5173' }));
   app.use(express.json({ limit: '16kb' }));

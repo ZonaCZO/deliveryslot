@@ -61,8 +61,7 @@ export async function createJsonBackend() {
 
   requireThat(
     booking.carrier_user_id === userId,
-    403,
-    'Booking belongs to another carrier'
+    404, 'Booking not found'
   );
 
   const slot = findSlot(booking.slot_id);
@@ -78,7 +77,7 @@ export async function createJsonBackend() {
     async cancel(userId, bookingId) {
       const booking = bookings.find(b => b.id === bookingId);
       requireThat(booking, 404, 'Booking not found');
-      requireThat(booking.carrier_user_id === userId, 403, 'Booking belongs to another carrier');
+      requireThat(booking.carrier_user_id === userId, 404, 'Booking not found');
       requireThat(booking.status === 'active' && future(findSlot(booking.slot_id)), 409, 'Booking cannot be cancelled');
       booking.status = 'cancelled'; return { id: bookingId, status: 'cancelled' };
     },
